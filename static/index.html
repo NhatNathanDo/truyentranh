@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Novelbiz Crawler — Trình đọc & Tải truyện chữ</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #0284c7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; color: var(--accent); }
+    header p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--accent-2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    textarea { min-height: 110px; font-family: ui-monospace, monospace; font-size: 0.82rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent-2);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn:hover { background: var(--accent); color: #082f49; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: auto;
+      margin-top: 0;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--panel-2); }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      cursor: pointer;
+      margin-top: 8px;
+      background: var(--panel-2);
+    }
+    .dropzone.dragover { border-color: var(--accent); color: var(--accent); }
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .status.info { display: block; background: #0c4a6e; border: 1px solid var(--accent); }
+    .status.err { display: block; background: #450a0a; border: 1px solid var(--err); color: #fecaca; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .badge-ok { background: #14532d; color: #bbf7d0; }
+    .badge-lock { background: #78350f; color: #fde68a; }
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .ch-pill {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .ch-pill.active { border-color: var(--accent); background: #0c4a6e; }
+    .reader {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      min-height: 420px;
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+    .reader h2 { margin-top: 0; color: var(--accent); font-size: 1.25rem; }
+    .reader p { margin: 0 0 1rem; font-size: 1.02rem; line-height: 1.75; text-align: justify; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Novelbiz Crawler</h1>
+      <p>Crawl nội dung truyện chữ từ novelbiz.art hoặc trích xuất từ file HTML đã lưu</p>
+    </div>
+    <div id="novelHeader" style="font-weight:600;color:#e2e8f0;"></div>
+  </header>
+
+  <div class="container">
+    <aside class="card">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabUrlBtn" type="button">Crawl URL</button>
+        <button class="tab-btn" id="tabChromeBtn" type="button">Script Chrome</button>
+        <button class="tab-btn" id="tabHtmlBtn" type="button">Parse HTML</button>
+      </div>
+
+      <div id="panelUrl">
+        <label for="urlInput">URL chương bắt đầu</label>
+        <input id="urlInput" type="url" value="https://novelbiz.art/gui-em-mot-buc-thu-tinh-ly-mo-tich/chuong-1/" />
+
+        <div class="row">
+          <div>
+            <label for="maxChapters">Số chương tối đa</label>
+            <input id="maxChapters" type="number" min="1" max="200" value="5" />
+          </div>
+          <div>
+            <label for="delaySec">Delay (giây)</label>
+            <input id="delaySec" type="number" min="0" max="10" step="0.1" value="0.5" />
+          </div>
+        </div>
+
+        <label for="cookieInput">Cookie trình duyệt (tùy chọn, cho chương đã mở khóa)</label>
+        <input id="cookieInput" type="password" placeholder="session=...; ..." />
+
+        <label for="proxyInput">HTTP/HTTPS Proxy (tùy chọn nếu mạng chặn TLS)</label>
+        <input id="proxyInput" type="text" placeholder="http://127.0.0.1:7890" />
+
+        <button class="btn" id="crawlBtn" type="button">Bắt đầu Crawl</button>
+      </div>
+
+      <div id="panelChrome" class="hidden">
+        <p style="margin:0 0 8px;font-size:0.86rem;color:var(--muted);">
+          Dùng khi Python bị timeout TLS nhưng <b>Chrome vẫn mở được novelbiz.art</b>. Mở trang chương trên Chrome → nhấn <code>F12</code> → tab <b>Console</b> → dán đoạn script dưới đây và nhấn Enter.
+        </p>
+        <div class="row">
+          <div>
+            <label for="chromeMaxCh">Số chương cần tải</label>
+            <input id="chromeMaxCh" type="number" min="1" max="200" value="20" />
+          </div>
+          <div>
+            <label for="chromeDelay">Delay (ms)</label>
+            <input id="chromeDelay" type="number" min="100" max="5000" step="100" value="500" />
+          </div>
+        </div>
+        <label for="chromeScriptBox">Script chạy trên Chrome Console</label>
+        <textarea id="chromeScriptBox" readonly style="min-height:150px;"></textarea>
+        <button class="btn" id="copyChromeScriptBtn" type="button">Copy Script</button>
+      </div>
+
+      <div id="panelHtml" class="hidden">
+        <label>Chọn hoặc kéo thả file `.html` đã lưu từ Chrome</label>
+        <div class="dropzone" id="dropzone">
+          Kéo thả 1 hoặc nhiều file .html vào đây<br />
+          <small>(hoặc bấm để chọn file)</small>
+          <input id="fileInput" type="file" accept=".html,.htm" multiple class="hidden" />
+        </div>
+
+        <label for="htmlPaste">Hoặc dán mã nguồn HTML vào đây</label>
+        <textarea id="htmlPaste" placeholder="<!DOCTYPE html>..."></textarea>
+
+        <button class="btn" id="parseHtmlBtn" type="button">Trích xuất nội dung</button>
+      </div>
+
+      <div id="statusBox" class="status"></div>
+    </aside>
+
+    <main class="card">
+      <div class="toolbar">
+        <div>
+          <strong id="resultSummary">Chưa có dữ liệu</strong>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary" id="exportTxtBtn" type="button" disabled>Tải .TXT</button>
+          <button class="btn btn-secondary" id="exportHtmlBtn" type="button" disabled>Tải .HTML</button>
+        </div>
+      </div>
+
+      <div id="chapterNav" class="chapter-nav"></div>
+      <article id="reader" class="reader">
+        <p style="color:var(--muted);">Nhập URL chương trên <code>novelbiz.art</code> rồi bấm <b>Bắt đầu Crawl</b>, hoặc chuyển sang tab <b>Parse HTML đã lưu</b> để đọc trực tiếp file HTML bạn đã tải bằng Chrome.</p>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const state = { novelTitle: "", chapters: [], activeIndex: 0 };
+
+    const tabUrlBtn = document.getElementById("tabUrlBtn");
+    const tabChromeBtn = document.getElementById("tabChromeBtn");
+    const tabHtmlBtn = document.getElementById("tabHtmlBtn");
+    const panelUrl = document.getElementById("panelUrl");
+    const panelChrome = document.getElementById("panelChrome");
+    const panelHtml = document.getElementById("panelHtml");
+    const chromeMaxCh = document.getElementById("chromeMaxCh");
+    const chromeDelay = document.getElementById("chromeDelay");
+    const chromeScriptBox = document.getElementById("chromeScriptBox");
+    const statusBox = document.getElementById("statusBox");
+    const reader = document.getElementById("reader");
+    const chapterNav = document.getElementById("chapterNav");
+    const resultSummary = document.getElementById("resultSummary");
+    const novelHeader = document.getElementById("novelHeader");
+    const exportTxtBtn = document.getElementById("exportTxtBtn");
+    const exportHtmlBtn = document.getElementById("exportHtmlBtn");
+
+    function setStatus(msg, type = "info") {
+      statusBox.className = "status " + type;
+      statusBox.textContent = msg;
+    }
+    function clearStatus() {
+      statusBox.className = "status";
+      statusBox.textContent = "";
+    }
+
+    function switchTab(activeBtn, activePanel) {
+      [tabUrlBtn, tabChromeBtn, tabHtmlBtn].forEach(b => b.classList.remove("active"));
+      [panelUrl, panelChrome, panelHtml].forEach(p => p.classList.add("hidden"));
+      activeBtn.classList.add("active");
+      activePanel.classList.remove("hidden");
+    }
+
+    tabUrlBtn.onclick = () => switchTab(tabUrlBtn, panelUrl);
+    tabChromeBtn.onclick = () => { switchTab(tabChromeBtn, panelChrome); updateChromeScript(); };
+    tabHtmlBtn.onclick = () => switchTab(tabHtmlBtn, panelHtml);
+
+    function updateChromeScript() {
+      const maxCh = Math.max(1, Math.min(200, Number(chromeMaxCh.value || 20)));
+      const delay = Math.max(100, Number(chromeDelay.value || 500));
+      chromeScriptBox.value = `(async () => {
+  const MAX = ${maxCh}, DELAY = ${delay};
+  let url = location.href, novelTitle = "", out = [], seen = new Set();
+  const parser = new DOMParser();
+  for (let i = 0; i < MAX && url && !seen.has(url); i++) {
+    seen.add(url);
+    console.log(\`[\${i + 1}/\${MAX}] Đang tải:\`, url);
+    const res = await fetch(url, { credentials: "include" });
+    const doc = parser.parseFromString(await res.text(), "text/html");
+    if (!novelTitle) novelTitle = doc.querySelector(".content-title-a")?.textContent.trim() || "Novelbiz";
+    const chTitle = doc.querySelector("h1.watch-chapter-title")?.textContent.trim() || doc.title;
+    const box = doc.querySelector("#chapter-c, .chapter-c");
+    let body = "";
+    if (box) {
+      const clone = box.cloneNode(true);
+      clone.querySelectorAll(".box-lock, .mask, script, style, button").forEach(e => e.remove());
+      clone.querySelectorAll("br").forEach(br => br.replaceWith("\\n"));
+      clone.querySelectorAll("p, div").forEach(el => el.append("\\n\\n"));
+      body = clone.textContent.replace(/[ \\t]+/g, " ").replace(/ ?\\n ?/g, "\\n").replace(/\\n{3,}/g, "\\n\\n").trim();
+    }
+    if (!body && doc.querySelector(".box-lock, .btn-unlock")) {
+      body = "[CHƯƠNG BỊ KHÓA] " + (doc.querySelector(".lock-text")?.innerText.replace(/\\s+/g, " ").trim() || "");
+    }
+    out.push(\`\${chTitle}\\n${"-".repeat(40)}\\n\${body || "[Không có nội dung]"}\`);
+    const nextA = [...doc.querySelectorAll("a")].find(a => /chương sau/i.test(a.textContent));
+    url = nextA ? new URL(nextA.getAttribute("href"), url).href : "";
+    if (url && i + 1 < MAX) await new Promise(r => setTimeout(r, DELAY));
+  }
+  const text = \`\${novelTitle.toUpperCase()}\\n========================================\\n\\n\${out.join("\\n\\n\\n")}\\n\`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  a.download = \`\${novelTitle || "novelbiz"}.txt\`;
+  a.click();
+  console.log("Hoàn tất! Đã tải", out.length, "chương.");
+})();`;
+    }
+
+    chromeMaxCh.oninput = updateChromeScript;
+    chromeDelay.oninput = updateChromeScript;
+    document.getElementById("copyChromeScriptBtn").onclick = async () => {
+      updateChromeScript();
+      await navigator.clipboard.writeText(chromeScriptBox.value);
+      setStatus("Đã copy script! Hãy mở trang novelbiz.art trên Chrome -> F12 -> Console -> dán và nhấn Enter.");
+    };
+    updateChromeScript();
+
+    function renderChapter(index) {
+      state.activeIndex = index;
+      const ch = state.chapters[index];
+      if (!ch) return;
+
+      document.querySelectorAll(".ch-pill").forEach((el, i) => {
+        el.classList.toggle("active", i === index);
+      });
+
+      reader.innerHTML = "";
+      const h2 = document.createElement("h2");
+      h2.textContent = ch.chapter_title || "Không rõ tiêu đề";
+      reader.appendChild(h2);
+
+      const badge = document.createElement("span");
+      badge.className = "badge " + (ch.is_locked ? "badge-lock" : "badge-ok");
+      badge.textContent = ch.is_locked ? "Bị khóa (Cúp)" : `${ch.word_count || 0} từ`;
+      reader.appendChild(badge);
+
+      const spacer = document.createElement("div");
+      spacer.style.height = "14px";
+      reader.appendChild(spacer);
+
+      if (ch.is_locked) {
+        const p = document.createElement("p");
+        p.style.color = "#fbbf24";
+        p.textContent = ch.lock_message || "Chương này đang bị khóa trên novelbiz.art.";
+        reader.appendChild(p);
+      } else if (ch.paragraphs && ch.paragraphs.length) {
+        ch.paragraphs.forEach(text => {
+          const p = document.createElement("p");
+          p.textContent = text;
+          reader.appendChild(p);
+        });
+      } else {
+        const p = document.createElement("p");
+        p.style.color = "var(--muted)";
+        p.textContent = "Không tìm thấy nội dung văn bản trong chương này.";
+        reader.appendChild(p);
+      }
+    }
+
+    function applyResult(data) {
+      state.novelTitle = data.novel_title || "Truyện Novelbiz";
+      state.chapters = data.crawled || [];
+      novelHeader.textContent = state.novelTitle;
+      resultSummary.textContent = `Đã tải ${state.chapters.length} chương`;
+      exportTxtBtn.disabled = state.chapters.length === 0;
+      exportHtmlBtn.disabled = state.chapters.length === 0;
+
+      chapterNav.innerHTML = "";
+      state.chapters.forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ch-pill";
+        btn.textContent = (ch.is_locked ? "🔒 " : "") + (ch.chapter_title || `Chương ${idx + 1}`);
+        btn.onclick = () => renderChapter(idx);
+        chapterNav.appendChild(btn);
+      });
+
+      if (state.chapters.length > 0) {
+        renderChapter(0);
+      }
+      if (data.errors && data.errors.length > 0) {
+        setStatus(data.errors.map(e => `${e.url}: ${e.error}`).join(" | "), "err");
+      } else {
+        clearStatus();
+      }
+    }
+
+    document.getElementById("crawlBtn").onclick = async () => {
+      const url = document.getElementById("urlInput").value.trim();
+      if (!url) return setStatus("Vui lòng nhập URL chương.", "err");
+      const btn = document.getElementById("crawlBtn");
+      btn.disabled = true;
+      setStatus("Đang tải và phân tích chương...");
+      try {
+        const resp = await fetch("/api/crawl", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            max_chapters: Number(document.getElementById("maxChapters").value || 5),
+            delay_sec: Number(document.getElementById("delaySec").value || 0.5),
+            cookie: document.getElementById("cookieInput").value,
+            proxy: document.getElementById("proxyInput").value,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Lỗi crawl");
+        applyResult(data);
+      } catch (err) {
+        setStatus(err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function parseFilesOrText(filesPayload, rawHtml) {
+      setStatus("Đang trích xuất HTML...");
+      try {
+        const body = filesPayload ? { files: filesPayload } : { html: rawHtml, url: "" };
+        const resp = await fetch("/api/parse-html", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Lỗi parse HTML");
+        applyResult(data);
+      } catch (err) {
+        setStatus(err.message, "err");
+      }
+    }
+
+    document.getElementById("parseHtmlBtn").onclick = () => {
+      const raw = document.getElementById("htmlPaste").value;
+      if (!raw.trim()) return setStatus("Vui lòng dán mã HTML hoặc chọn file.", "err");
+      parseFilesOrText(null, raw);
+    };
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    dropzone.onclick = () => fileInput.click();
+    dropzone.ondragover = e => { e.preventDefault(); dropzone.classList.add("dragover"); };
+    dropzone.ondragleave = () => dropzone.classList.remove("dragover");
+    dropzone.ondrop = async e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) await handleFiles(e.dataTransfer.files);
+    };
+    fileInput.onchange = async () => {
+      if (fileInput.files.length) await handleFiles(fileInput.files);
+    };
+
+    async function handleFiles(fileList) {
+      const files = [];
+      for (const f of fileList) {
+        files.push({ name: f.name, html: await f.text() });
+      }
+      await parseFilesOrText(files, "");
+    }
+
+    async function downloadExport(format) {
+      const resp = await fetch("/api/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          format,
+          novel_title: state.novelTitle,
+          chapters: state.chapters,
+        }),
+      });
+      if (!resp.ok) return setStatus("Không thể xuất file.", "err");
+      const blob = await resp.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.novelTitle || "novel"}.${format}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    exportTxtBtn.onclick = () => downloadExport("txt");
+    exportHtmlBtn.onclick = () => downloadExport("html");
+  </script>
+</body>
+</html>
