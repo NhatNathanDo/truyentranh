@@ -27,7 +27,7 @@ export function HomeClient({ novels }: { novels: NovelSummary[] }) {
   return (
     <>
       <header className="topbar">
-        <span className="brand-title">💌 Tủ Truyện Ngôn Tình</span>
+        <span className="brand-title">💌 Tủ Truyện của emteii.jpg</span>
         <ThemeControls />
       </header>
 

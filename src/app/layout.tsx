@@ -18,7 +18,7 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: "Tủ Truyện Ngôn Tình",
+  title: "Tủ Truyện của emteii.jpg",
   description: "Web này làm cho bé Quỳnh Anh đọc truyện - by.n4thvn",
 };
 
