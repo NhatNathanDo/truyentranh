@@ -76,7 +76,7 @@ export function ReaderClient({
           <button type="button" className="btn" onClick={() => setDrawerOpen(true)}>
             ☰ Mục lục
           </button>
-          <span className="brand-title">💌 {indexData.title_vi}</span>
+          <span className="brand-title brand-title-reader">💌 {indexData.title_vi}</span>
         </div>
         <ThemeControls showFontControls onPrefsChange={setPrefs} />
       </header>

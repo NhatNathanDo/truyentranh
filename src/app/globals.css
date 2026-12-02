@@ -112,12 +112,14 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  border-radius: 999px;
-  padding: 7px 14px;
+  border-radius: 12px;
+  padding: 7px 13px;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -294,8 +296,37 @@ a {
 }
 
 @media (max-width: 640px) {
+  .topbar {
+    padding: 8px 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .topbar .brand-title-reader {
+    display: none;
+  }
+
+  .controls {
+    gap: 4px;
+  }
+
+  .btn {
+    padding: 6px 9px;
+    font-size: 0.78rem;
+    border-radius: 10px;
+  }
+
+  .nav-bar {
+    gap: 6px;
+  }
+
+  .nav-bar .btn {
+    padding: 9px 8px;
+    font-size: 0.8rem;
+  }
+
   .reader-card {
-    padding: 22px 18px 28px;
+    padding: 22px 16px 28px;
     border-radius: 16px;
   }
 }
