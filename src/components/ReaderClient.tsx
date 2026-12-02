@@ -20,6 +20,7 @@ export function ReaderClient({
   const [prefs, setPrefs] = useState<ReaderPrefs>({ theme: "sepia", fontSize: 19, sans: false });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [scrollPct, setScrollPct] = useState(0);
 
   const total = indexData.total_chapters;
   const hasPrev = chapter.index > 0;
@@ -28,7 +29,23 @@ export function ReaderClient({
   useEffect(() => {
     saveNovelProgress(slug, chapter.index, chapter.title_vi);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    setScrollPct(0);
   }, [slug, chapter.index, chapter.title_vi]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      if (max <= 0) {
+        setScrollPct(100);
+      } else {
+        setScrollPct(Math.min(100, Math.max(0, Math.round((window.scrollY / max) * 100))));
+      }
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [chapter.index]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -50,6 +67,7 @@ export function ReaderClient({
 
   return (
     <>
+      <div className="reader-progress-bar" style={{ width: `${scrollPct}%` }} />
       <header className="topbar">
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
           <Link href={`/novel/${slug}`} className="btn">
@@ -58,21 +76,24 @@ export function ReaderClient({
           <button type="button" className="btn" onClick={() => setDrawerOpen(true)}>
             ☰ Mục lục
           </button>
-          <span className="brand-title">{indexData.title_vi}</span>
+          <span className="brand-title">💌 {indexData.title_vi}</span>
         </div>
         <ThemeControls showFontControls onPrefsChange={setPrefs} />
       </header>
 
       <main className="container">
         <article className="card reader-card">
-          <div style={{ borderBottom: "1px solid var(--border)", paddingBottom: 14 }}>
-            <h1 style={{ margin: "0 0 6px", fontSize: "1.35rem", lineHeight: 1.4 }}>
+          <div>
+            <h1 style={{ margin: "0 0 8px", fontSize: "1.4rem", lineHeight: 1.4, color: "var(--accent)" }}>
               {chapter.title_vi}
             </h1>
-            <div className="muted" style={{ fontSize: "0.84rem" }}>
-              {chapter.word_count} từ · Phần {chapter.index + 1}/{total}
+            <div className="muted" style={{ fontSize: "0.84rem", display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <span className="badge">{chapter.word_count} từ</span>
+              <span className="badge">Phần {chapter.index + 1}/{total}</span>
             </div>
           </div>
+
+          <div className="ornament-divider">❀</div>
 
           <div
             className={`ch-body ${prefs.sans ? "sans" : ""}`}
@@ -82,6 +103,8 @@ export function ReaderClient({
               <p key={idx}>{p}</p>
             ))}
           </div>
+
+          <div className="ornament-divider" style={{ marginTop: 28 }}>❀</div>
 
           <nav className="nav-bar">
             {hasPrev ? (
@@ -135,17 +158,10 @@ export function ReaderClient({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm chương..."
-                style={{
-                  width: "100%",
-                  padding: "8px 10px",
-                  borderRadius: 8,
-                  border: "1px solid var(--border)",
-                  background: "var(--bg)",
-                  color: "var(--text)",
-                }}
+                className="input-pill"
               />
             </div>
-            <div style={{ flex: 1, overflowY: "auto", padding: 8, display: "flex", flexDirection: "column", gap: 4 }}>
+            <div className="drawer-list">
               {filteredChapters.map((ch) => (
                 <Link
                   key={ch.index}

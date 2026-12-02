@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { getReaderPrefs, ReaderPrefs, ReaderTheme, saveReaderPrefs } from "@/lib/progress";
 
 const THEMES: { id: ReaderTheme; label: string }[] = [
-  { id: "sepia", label: "Giấy ấm" },
-  { id: "light", label: "Sáng" },
-  { id: "dark", label: "Ban đêm" },
+  { id: "sepia", label: "📜 Giấy ấm" },
+  { id: "light", label: "☀️ Sáng" },
+  { id: "dark", label: "🌙 Ban đêm" },
 ];
 
 export function ThemeControls({

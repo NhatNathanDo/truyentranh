@@ -27,16 +27,19 @@ export function HomeClient({ novels }: { novels: NovelSummary[] }) {
   return (
     <>
       <header className="topbar">
-        <span className="brand-title">Tủ Truyện Ngôn Tình</span>
+        <span className="brand-title">💌 Tủ Truyện Ngôn Tình</span>
         <ThemeControls />
       </header>
 
       <main className="container">
-        <div className="card" style={{ marginBottom: 18 }}>
+        <div className="card hero-card" style={{ marginBottom: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+            <span className="badge">🌸 Góc đọc nhỏ</span>
+          </div>
           <h1 style={{ margin: "0 0 6px", fontSize: "1.45rem", color: "var(--accent)" }}>
             Thư viện truyện chữ
           </h1>
-          <p className="muted" style={{ margin: "0 0 12px" }}>
+          <p className="muted" style={{ margin: "0 0 14px" }}>
             Cái này chưa search được đâu tại cũng có 1 truyện à bé iu Quỳnh Anh của anh
           </p>
           <input
@@ -44,26 +47,20 @@ export function HomeClient({ novels }: { novels: NovelSummary[] }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm tên truyện, tác giả..."
-            style={{
-              width: "100%",
-              padding: "10px 12px",
-              borderRadius: 10,
-              border: "1px solid var(--border)",
-              background: "var(--bg)",
-              color: "var(--text)",
-              fontSize: "0.95rem",
-            }}
+            className="input-pill"
           />
         </div>
 
         <div className="novel-grid">
           {filtered.map((novel) => {
             const prog = progressMap[novel.slug];
+            const readCount = prog?.readChapters?.length ?? 0;
+            const pct = novel.totalChapters > 0 ? Math.min(100, Math.round((readCount / novel.totalChapters) * 100)) : 0;
             return (
               <article key={novel.slug} className="card novel-card">
                 <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-                  <span className="badge">{novel.genre}</span>
-                  <span className="muted">
+                  <span className="badge">✨ {novel.genre}</span>
+                  <span className="muted" style={{ fontSize: "0.84rem" }}>
                     {novel.status} · {novel.totalChapters} phần
                   </span>
                 </div>
@@ -71,8 +68,24 @@ export function HomeClient({ novels }: { novels: NovelSummary[] }) {
                 <Link href={`/novel/${novel.slug}`}>
                   <h2 className="novel-title">{novel.title}</h2>
                 </Link>
-                <div className="muted">Tác giả: {novel.author}</div>
-                <p style={{ margin: "4px 0 8px", fontSize: "0.95rem" }}>{novel.description}</p>
+                <div className="muted" style={{ fontSize: "0.88rem" }}>
+                  Tác giả: <strong>{novel.author}</strong>
+                </div>
+                <p style={{ margin: "4px 0 8px", fontSize: "0.94rem", lineHeight: 1.65 }}>{novel.description}</p>
+
+                {prog && (
+                  <div style={{ margin: "2px 0 6px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.78rem", marginBottom: 5 }} className="muted">
+                      <span>Tiến độ đọc</span>
+                      <span>
+                        {readCount}/{novel.totalChapters} phần ({pct}%)
+                      </span>
+                    </div>
+                    <div className="progress-track">
+                      <div className="progress-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                )}
 
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
                   {prog ? (
@@ -80,11 +93,11 @@ export function HomeClient({ novels }: { novels: NovelSummary[] }) {
                       href={`/novel/${novel.slug}/${prog.lastChapter}`}
                       className="btn btn-primary"
                     >
-                      Đọc tiếp: {prog.lastTitle}
+                      📖 Đọc tiếp: {prog.lastTitle}
                     </Link>
                   ) : (
                     <Link href={`/novel/${novel.slug}/0`} className="btn btn-primary">
-                      Đọc từ đầu
+                      📖 Đọc từ đầu
                     </Link>
                   )}
                   <Link href={`/novel/${novel.slug}`} className="btn">

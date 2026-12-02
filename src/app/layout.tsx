@@ -19,7 +19,7 @@ const lora = Lora({
 
 export const metadata: Metadata = {
   title: "Tủ Truyện Ngôn Tình",
-  description: "Web đọc truyện chữ ngôn tình tiếng Việt gọn nhẹ, lưu tiến độ đọc tự động.",
+  description: "Web này làm cho bé Quỳnh Anh đọc truyện - by.n4thvn",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

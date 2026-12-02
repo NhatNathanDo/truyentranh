@@ -21,6 +21,8 @@ export function NovelDetailClient({
   }, [novel.slug]);
 
   const readSet = new Set(progress?.readChapters || []);
+  const readCount = readSet.size;
+  const pct = indexData.total_chapters > 0 ? Math.min(100, Math.round((readCount / indexData.total_chapters) * 100)) : 0;
   const chapters = indexData.chapters.filter((ch) => {
     const q = search.trim().toLowerCase();
     return !q || ch.title_vi.toLowerCase().includes(q);
@@ -33,30 +35,44 @@ export function NovelDetailClient({
           <Link href="/" className="btn">
             ← Tủ truyện
           </Link>
-          <span className="brand-title">{novel.title}</span>
+          <span className="brand-title">💌 {novel.title}</span>
         </div>
         <ThemeControls />
       </header>
 
       <main className="container">
-        <section className="card">
+        <section className="card hero-card">
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-            <span className="badge">{novel.genre}</span>
-            <span className="muted">
+            <span className="badge">✨ {novel.genre}</span>
+            <span className="muted" style={{ fontSize: "0.84rem" }}>
               {novel.status} · {indexData.total_chapters} phần
             </span>
           </div>
-          <h1 style={{ margin: "10px 0 6px", fontSize: "1.6rem", color: "var(--accent)" }}>
+          <h1 style={{ margin: "12px 0 6px", fontSize: "1.6rem", color: "var(--accent)", letterSpacing: "-0.01em" }}>
             {novel.title}
           </h1>
-          <div className="muted" style={{ marginBottom: 12 }}>
-            Tác giả: {novel.author}
+          <div className="muted" style={{ marginBottom: 12, fontSize: "0.9rem" }}>
+            Tác giả: <strong>{novel.author}</strong>
           </div>
-          <p style={{ margin: "0 0 16px" }}>{novel.description}</p>
+          <p style={{ margin: "0 0 16px", lineHeight: 1.65 }}>{novel.description}</p>
+
+          {progress && (
+            <div style={{ margin: "0 0 16px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", marginBottom: 5 }} className="muted">
+                <span>Tiến độ đọc</span>
+                <span>
+                  {readCount}/{indexData.total_chapters} phần ({pct}%)
+                </span>
+              </div>
+              <div className="progress-track">
+                <div className="progress-fill" style={{ width: `${pct}%` }} />
+              </div>
+            </div>
+          )}
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
             <Link href={`/novel/${novel.slug}/0`} className="btn btn-primary">
-              Đọc từ đầu
+              📖 Đọc từ đầu
             </Link>
             {progress && (
               <Link href={`/novel/${novel.slug}/${progress.lastChapter}`} className="btn">
@@ -77,21 +93,15 @@ export function NovelDetailClient({
             }}
           >
             <h2 style={{ margin: 0, fontSize: "1.15rem" }}>
-              Mục lục ({indexData.total_chapters} phần)
+              📑 Mục lục ({indexData.total_chapters} phần)
             </h2>
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm chương..."
-              style={{
-                padding: "8px 12px",
-                borderRadius: 8,
-                border: "1px solid var(--border)",
-                background: "var(--bg)",
-                color: "var(--text)",
-                minWidth: 220,
-              }}
+              className="input-pill"
+              style={{ maxWidth: 260 }}
             />
           </div>
 
