@@ -3,6 +3,6 @@ node_modules/
 out/
 .vercel/
 .env*.local
-data/
+/data/
 __pycache__/
 *.pyc
