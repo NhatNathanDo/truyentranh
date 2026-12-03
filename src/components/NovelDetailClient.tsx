@@ -32,8 +32,8 @@ export function NovelDetailClient({
     <>
       <header className="topbar">
         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-          <Link href="/" className="btn">
-            ← Tủ truyện
+          <Link href="/" className="btn" title="Về trang chủ">
+            🏠 Trang chủ
           </Link>
           <span className="brand-title">💌 {novel.title}</span>
         </div>
@@ -42,43 +42,55 @@ export function NovelDetailClient({
 
       <main className="container">
         <section className="card hero-card">
-          <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-            <span className="badge">✨ {novel.genre}</span>
-            <span className="muted" style={{ fontSize: "0.84rem" }}>
-              {novel.status} · {indexData.total_chapters} phần
-            </span>
-          </div>
-          <h1 style={{ margin: "12px 0 6px", fontSize: "1.6rem", color: "var(--accent)", letterSpacing: "-0.01em" }}>
-            {novel.title}
-          </h1>
-          <div className="muted" style={{ marginBottom: 12, fontSize: "0.9rem" }}>
-            Tác giả: <strong>{novel.author}</strong>
-          </div>
-          <p style={{ margin: "0 0 16px", lineHeight: 1.65 }}>{novel.description}</p>
+          <div className="novel-layout novel-layout-detail">
+            <div className="novel-cover-wrap">
+              {novel.cover ? (
+                <img src={novel.cover} alt={novel.title} className="novel-cover" />
+              ) : (
+                <div style={{ display: "grid", placeItems: "center", height: "100%", fontSize: "2.5rem" }}>💌</div>
+              )}
+            </div>
 
-          {progress && (
-            <div style={{ margin: "0 0 16px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", marginBottom: 5 }} className="muted">
-                <span>Tiến độ đọc</span>
-                <span>
-                  {readCount}/{indexData.total_chapters} phần ({pct}%)
+            <div className="novel-info">
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                <span className="badge">✨ {novel.genre}</span>
+                <span className="muted" style={{ fontSize: "0.84rem" }}>
+                  {novel.status} · {indexData.total_chapters} phần
                 </span>
               </div>
-              <div className="progress-track">
-                <div className="progress-fill" style={{ width: `${pct}%` }} />
+              <h1 style={{ margin: "4px 0 2px", fontSize: "1.6rem", color: "var(--accent)", letterSpacing: "-0.01em" }}>
+                {novel.title}
+              </h1>
+              <div className="muted" style={{ fontSize: "0.9rem" }}>
+                Tác giả: <strong>{novel.author}</strong>
+              </div>
+              <p style={{ margin: "4px 0 8px", lineHeight: 1.65 }}>{novel.description}</p>
+
+              {progress && (
+                <div style={{ margin: "0 0 8px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", marginBottom: 5 }} className="muted">
+                    <span>Tiến độ đọc</span>
+                    <span>
+                      {readCount}/{indexData.total_chapters} phần ({pct}%)
+                    </span>
+                  </div>
+                  <div className="progress-track">
+                    <div className="progress-fill" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                <Link href={`/novel/${novel.slug}/0`} className="btn btn-primary">
+                  📖 Đọc từ đầu
+                </Link>
+                {progress && (
+                  <Link href={`/novel/${novel.slug}/${progress.lastChapter}`} className="btn">
+                    Đọc tiếp: {progress.lastTitle}
+                  </Link>
+                )}
               </div>
             </div>
-          )}
-
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-            <Link href={`/novel/${novel.slug}/0`} className="btn btn-primary">
-              📖 Đọc từ đầu
-            </Link>
-            {progress && (
-              <Link href={`/novel/${novel.slug}/${progress.lastChapter}`} className="btn">
-                Đọc tiếp: {progress.lastTitle}
-              </Link>
-            )}
           </div>
         </section>
 

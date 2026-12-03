@@ -10,6 +10,7 @@ export interface NovelSummary {
   status: string;
   totalChapters: number;
   description: string;
+  cover?: string;
 }
 
 export interface ChapterMeta {

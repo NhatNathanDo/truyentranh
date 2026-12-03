@@ -69,8 +69,11 @@ export function ReaderClient({
     <>
       <div className="reader-progress-bar" style={{ width: `${scrollPct}%` }} />
       <header className="topbar">
-        <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-          <Link href={`/novel/${slug}`} className="btn">
+        <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+          <Link href="/" className="btn" title="Về trang chủ" aria-label="Về trang chủ">
+            🏠
+          </Link>
+          <Link href={`/novel/${slug}`} className="btn" title="Trang truyện" aria-label="Trang truyện">
             ←
           </Link>
           <button type="button" className="btn" onClick={() => setDrawerOpen(true)}>

@@ -58,51 +58,63 @@ export function HomeClient({ novels }: { novels: NovelSummary[] }) {
             const pct = novel.totalChapters > 0 ? Math.min(100, Math.round((readCount / novel.totalChapters) * 100)) : 0;
             return (
               <article key={novel.slug} className="card novel-card">
-                <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-                  <span className="badge">✨ {novel.genre}</span>
-                  <span className="muted" style={{ fontSize: "0.84rem" }}>
-                    {novel.status} · {novel.totalChapters} phần
-                  </span>
-                </div>
+                <div className="novel-layout">
+                  <Link href={`/novel/${novel.slug}`} className="novel-cover-wrap" aria-label={novel.title}>
+                    {novel.cover ? (
+                      <img src={novel.cover} alt={novel.title} className="novel-cover" />
+                    ) : (
+                      <div style={{ display: "grid", placeItems: "center", height: "100%", fontSize: "2rem" }}>💌</div>
+                    )}
+                  </Link>
 
-                <Link href={`/novel/${novel.slug}`}>
-                  <h2 className="novel-title">{novel.title}</h2>
-                </Link>
-                <div className="muted" style={{ fontSize: "0.88rem" }}>
-                  Tác giả: <strong>{novel.author}</strong>
-                </div>
-                <p style={{ margin: "4px 0 8px", fontSize: "0.94rem", lineHeight: 1.65 }}>{novel.description}</p>
-
-                {prog && (
-                  <div style={{ margin: "2px 0 6px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.78rem", marginBottom: 5 }} className="muted">
-                      <span>Tiến độ đọc</span>
-                      <span>
-                        {readCount}/{novel.totalChapters} phần ({pct}%)
+                  <div className="novel-info">
+                    <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                      <span className="badge">✨ {novel.genre}</span>
+                      <span className="muted" style={{ fontSize: "0.84rem" }}>
+                        {novel.status} · {novel.totalChapters} phần
                       </span>
                     </div>
-                    <div className="progress-track">
-                      <div className="progress-fill" style={{ width: `${pct}%` }} />
+
+                    <Link href={`/novel/${novel.slug}`}>
+                      <h2 className="novel-title">{novel.title}</h2>
+                    </Link>
+                    <div className="muted" style={{ fontSize: "0.88rem" }}>
+                      Tác giả: <strong>{novel.author}</strong>
+                    </div>
+                    <p style={{ margin: "2px 0 6px", fontSize: "0.94rem", lineHeight: 1.65 }}>{novel.description}</p>
+
+                    {prog && (
+                      <div style={{ margin: "2px 0 6px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.78rem", marginBottom: 5 }} className="muted">
+                          <span>Tiến độ đọc</span>
+                          <span>
+                            {readCount}/{novel.totalChapters} phần ({pct}%)
+                          </span>
+                        </div>
+                        <div className="progress-track">
+                          <div className="progress-fill" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    )}
+
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
+                      {prog ? (
+                        <Link
+                          href={`/novel/${novel.slug}/${prog.lastChapter}`}
+                          className="btn btn-primary"
+                        >
+                          📖 Đọc tiếp: {prog.lastTitle}
+                        </Link>
+                      ) : (
+                        <Link href={`/novel/${novel.slug}/0`} className="btn btn-primary">
+                          📖 Đọc từ đầu
+                        </Link>
+                      )}
+                      <Link href={`/novel/${novel.slug}`} className="btn">
+                        Mục lục ({novel.totalChapters})
+                      </Link>
                     </div>
                   </div>
-                )}
-
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
-                  {prog ? (
-                    <Link
-                      href={`/novel/${novel.slug}/${prog.lastChapter}`}
-                      className="btn btn-primary"
-                    >
-                      📖 Đọc tiếp: {prog.lastTitle}
-                    </Link>
-                  ) : (
-                    <Link href={`/novel/${novel.slug}/0`} className="btn btn-primary">
-                      📖 Đọc từ đầu
-                    </Link>
-                  )}
-                  <Link href={`/novel/${novel.slug}`} className="btn">
-                    Mục lục ({novel.totalChapters})
-                  </Link>
                 </div>
               </article>
             );
