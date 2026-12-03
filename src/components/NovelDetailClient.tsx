@@ -80,13 +80,13 @@ export function NovelDetailClient({
                 </div>
               )}
 
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10, minWidth: 0 }}>
                 <Link href={`/novel/${novel.slug}/0`} className="btn btn-primary">
                   📖 Đọc từ đầu
                 </Link>
                 {progress && (
-                  <Link href={`/novel/${novel.slug}/${progress.lastChapter}`} className="btn">
-                    Đọc tiếp: {progress.lastTitle}
+                  <Link href={`/novel/${novel.slug}/${progress.lastChapter}`} className="btn btn-truncate" title={`Đọc tiếp: ${progress.lastTitle}`}>
+                    <span>Đọc tiếp: {progress.lastTitle}</span>
                   </Link>
                 )}
               </div>

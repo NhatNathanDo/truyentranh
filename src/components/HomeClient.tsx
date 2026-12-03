@@ -31,7 +31,7 @@ export function HomeClient({ novels }: { novels: NovelSummary[] }) {
         <ThemeControls />
       </header>
 
-      <main className="container">
+      <main className="container container-wide">
         <div className="card hero-card" style={{ marginBottom: 20 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
             <span className="badge">🌸 Góc đọc nhỏ</span>
@@ -40,7 +40,7 @@ export function HomeClient({ novels }: { novels: NovelSummary[] }) {
             Thư viện truyện chữ
           </h1>
           <p className="muted" style={{ margin: "0 0 14px" }}>
-            Cái này chưa search được đâu tại cũng có 1 truyện à bé iu Quỳnh Anh của anh
+            Muốn đọc thêm bộ nào nói anh anh kéo cho nha bé Quỳnh Anh đáng iu
           </p>
           <input
             type="search"
@@ -68,20 +68,20 @@ export function HomeClient({ novels }: { novels: NovelSummary[] }) {
                   </Link>
 
                   <div className="novel-info">
-                    <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-                      <span className="badge">✨ {novel.genre}</span>
-                      <span className="muted" style={{ fontSize: "0.84rem" }}>
-                        {novel.status} · {novel.totalChapters} phần
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, minWidth: 0 }}>
+                      <span className="badge badge-truncate" style={{ fontSize: "0.72rem" }}>✨ {novel.genre}</span>
+                      <span className="muted" style={{ fontSize: "0.78rem", flexShrink: 0 }}>
+                        {novel.totalChapters} phần
                       </span>
                     </div>
 
                     <Link href={`/novel/${novel.slug}`}>
-                      <h2 className="novel-title">{novel.title}</h2>
+                      <h2 className="novel-title" style={{ fontSize: "1.15rem", lineHeight: 1.35 }}>{novel.title}</h2>
                     </Link>
-                    <div className="muted" style={{ fontSize: "0.88rem" }}>
-                      Tác giả: <strong>{novel.author}</strong>
+                    <div className="muted" style={{ fontSize: "0.84rem" }}>
+                      Tác giả: <strong>{novel.author}</strong> · {novel.status}
                     </div>
-                    <p style={{ margin: "2px 0 6px", fontSize: "0.94rem", lineHeight: 1.65 }}>{novel.description}</p>
+                    <p className="novel-desc">{novel.description}</p>
 
                     {prog && (
                       <div style={{ margin: "2px 0 6px" }}>
@@ -97,13 +97,14 @@ export function HomeClient({ novels }: { novels: NovelSummary[] }) {
                       </div>
                     )}
 
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: "auto", paddingTop: 4, minWidth: 0 }}>
                       {prog ? (
                         <Link
                           href={`/novel/${novel.slug}/${prog.lastChapter}`}
-                          className="btn btn-primary"
+                          className="btn btn-primary btn-truncate"
+                          title={`Đọc tiếp: ${prog.lastTitle}`}
                         >
-                          📖 Đọc tiếp: {prog.lastTitle}
+                          <span>📖 Đọc tiếp: {prog.lastTitle}</span>
                         </Link>
                       ) : (
                         <Link href={`/novel/${novel.slug}/0`} className="btn btn-primary">
@@ -111,7 +112,7 @@ export function HomeClient({ novels }: { novels: NovelSummary[] }) {
                         </Link>
                       )}
                       <Link href={`/novel/${novel.slug}`} className="btn">
-                        Mục lục ({novel.totalChapters})
+                        Mục lục
                       </Link>
                     </div>
                   </div>
